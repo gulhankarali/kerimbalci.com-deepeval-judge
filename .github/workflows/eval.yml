@@ -30,6 +30,10 @@ on:
         description: "Only these tags (comma-separated; empty = all)"
         type: string
         default: ""
+      ids:
+        description: "Only these case ids (comma-separated, e.g. fact-006,fact-007; empty = all)"
+        type: string
+        default: ""
       limit:
         description: "At most N cases (empty = all; try small first to limit cost)"
         type: string
@@ -67,6 +71,7 @@ jobs:
       IN_JUDGES: ${{ inputs.judges }}
       IN_LEVEL: ${{ inputs.level }}
       IN_TAGS: ${{ inputs.tags }}
+      IN_IDS: ${{ inputs.ids }}
       IN_LIMIT: ${{ inputs.limit }}
       IN_MIN_PASS_RATE: ${{ inputs.min_pass_rate }}
     steps:
@@ -87,6 +92,7 @@ jobs:
         run: |
           args=("$IN_SUITE" --judges "$IN_JUDGES" --level "$IN_LEVEL" --min-pass-rate "$IN_MIN_PASS_RATE")
           [ -n "$IN_TAGS" ] && args+=(--tags "$IN_TAGS")
+          [ -n "$IN_IDS" ] && args+=(--ids "$IN_IDS")
           [ -n "$IN_LIMIT" ] && args+=(--limit "$IN_LIMIT")
           uv run python -m kerimbalci_com.evals "${args[@]}"
 

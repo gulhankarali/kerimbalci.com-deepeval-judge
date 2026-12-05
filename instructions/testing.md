@@ -70,7 +70,7 @@ before and after a chatbot or judge change and compare.
 | Workflow | Trigger | What it does | Cost |
 |---|---|---|---|
 | `.github/workflows/ci.yml` | Every push (main) and PR | `uv sync --locked` + `pytest -m "not integration"` | None |
-| `.github/workflows/eval.yml` | Manual: Actions → Eval → Run workflow | Connection tests + runner (pick suite, level, tags, limit, threshold); `reports/` is kept as an artifact for 90 days | **Paid** |
+| `.github/workflows/eval.yml` | Manual: Actions → Eval → Run workflow | Connection tests + runner (pick suite, level, tags, ids, limit, threshold); `reports/` is kept as an artifact for 90 days | **Paid** |
 
 Secrets/variables needed for the eval workflow: `configuration.md` → GitHub Actions.
 To compare two CI runs, download the artifacts and give `compare` the two file paths.
