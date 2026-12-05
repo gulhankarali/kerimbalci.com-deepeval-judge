@@ -2,8 +2,10 @@
 # Run it from GitHub -> Actions -> "Eval" -> "Run workflow" and pick the parameters.
 #
 # Required settings (repo -> Settings -> Secrets and variables -> Actions):
-#   Secrets  : HF_TOKEN, ANTHROPIC_API_KEY, CONFIDENT_API_KEY (optional)
-#   Variables: HF_CHATBOT_URL, JUDGE_MODEL, CHATBOT_API_ENDPOINT (optional)
+#   Secrets  : HF_TOKEN, ANTHROPIC_API_KEY, CONFIDENT_API_KEY (optional),
+#              LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY (optional)
+#   Variables: HF_CHATBOT_URL, JUDGE_MODEL, CHATBOT_API_ENDPOINT (optional),
+#              LANGFUSE_ENABLED, LANGFUSE_BASE_URL (optional)
 name: Eval
 
 on:
@@ -55,6 +57,10 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       CONFIDENT_API_KEY: ${{ secrets.CONFIDENT_API_KEY }}
+      LANGFUSE_ENABLED: ${{ vars.LANGFUSE_ENABLED || 'false' }}
+      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com' }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
       # Workflow inputs are not embedded in the command line (injection risk);
       # they are passed as environment variables.
       IN_SUITE: ${{ inputs.suite }}
