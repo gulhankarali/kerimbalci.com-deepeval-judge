@@ -6,8 +6,8 @@ model table; to change them use .env -> ANTHROPIC_COST_PER_INPUT_TOKEN /
 ANTHROPIC_COST_PER_OUTPUT_TOKEN (deepeval settings). The chatbot (HF Space)
 cost is not included.
 
-Confident AI (`deepeval test run`) is used for detailed historical comparison;
-this report is the local record of runner runs.
+Langfuse (LANGFUSE_ENABLED=true, see kerimbalci_com.tracing) holds the
+per-case traces and scores of runner runs; this report is the local record.
 """
 
 import json
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from kerimbalci_com.evals.eval_suite import EvalSuite
 from kerimbalci_com.evals.suite_runner import CaseResult, SuiteResult
+from kerimbalci_com.tracing import metric_name
 
 logger = logging.getLogger(__name__)
 
@@ -48,17 +49,11 @@ def _usage_totals(results: list[CaseResult]) -> dict:
     }
 
 
-def _metric_name(metric) -> str:
-    """GEval name 'Factuality L3 Advanced (direct_fact) [GEval]' -> 'Factuality L3 Advanced'."""
-    name = getattr(metric, "name", None) or type(metric).__name__
-    return name.split(" (")[0]
-
-
 def _by_metric(results: list[CaseResult]) -> dict:
     groups: dict[str, list] = defaultdict(list)
     for result in results:
         for metric in result.metrics:
-            groups[_metric_name(metric)].append(metric)
+            groups[metric_name(metric)].append(metric)
     out = {}
     for name, metrics in sorted(groups.items()):
         scores = [m.score for m in metrics if m.score is not None]

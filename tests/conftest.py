@@ -16,6 +16,15 @@ from kerimbalci_com.chatbot import ChatbotClient
 from kerimbalci_com.config import Settings, get_settings
 
 
+@pytest.fixture(autouse=True)
+def _no_langfuse_tracing(monkeypatch):
+    """Tests never send traces, even if LANGFUSE_ENABLED=true in the real .env.
+
+    tests/unit/test_tracing.py uses its own in-memory Langfuse client.
+    """
+    monkeypatch.setenv("LANGFUSE_ENABLED", "false")
+
+
 @pytest.fixture(scope="session")
 def settings() -> Settings:
     return get_settings()

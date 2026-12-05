@@ -8,6 +8,8 @@
 
 Defaults come from .env (EVAL_TAGS, EVAL_CONCURRENCY, FACTUALITY_JUDGE_LEVEL,
 HALLUCINATION_JUDGE_LEVEL, EVAL_JUDGE_SOURCE, EVAL_MIN_PASS_RATE).
+With LANGFUSE_ENABLED=true every case is traced in Langfuse; all cases of the
+run share one session (its id is logged at the end).
 Exit code: 0 = quality gate passed, 1 = gate failed (pass rate < threshold), 2 = missing setting.
 WARNING: makes paid API requests for the judge model.
 """
@@ -16,6 +18,7 @@ import argparse
 import dataclasses
 import logging
 import sys
+from datetime import datetime, timezone
 
 from deepeval.models import AnthropicModel
 
@@ -25,6 +28,7 @@ from kerimbalci_com.evals.reporter import format_summary, summarize, write_json_
 from kerimbalci_com.evals.suite_runner import run_suite
 from kerimbalci_com.evals.suites import SUITES
 from kerimbalci_com.evals.suites.common import JUDGE_SOURCES
+from kerimbalci_com.tracing import LangfuseTracer, Tracer, create_langfuse_client
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
                      ", ".join(JUDGE_SOURCES), settings.eval_judge_source)
         return 2
 
-    judge_model =AnthropicModel(model=settings.judge_model)
+    judge_model = AnthropicModel(model=settings.judge_model)
     suite = SUITES[args.suite](settings, judge_model).filter(
         tags=args.tags if args.tags is not None else settings.eval_tags,
         ids=args.ids,
@@ -82,11 +86,36 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("No case matches the filter")
         return 2
 
-    result = run_suite(
-        suite,
-        chatbot_factory=lambda: ChatbotClient(settings),
-        concurrency=args.concurrency or settings.eval_concurrency,
-    )
+    try:
+        langfuse = create_langfuse_client(settings)
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return 2
+    tracer: Tracer | None = None
+    if langfuse is not None:
+        level = (settings.factuality_judge_level if args.suite == "factuality"
+                 else settings.hallucination_judge_level)
+        run_id = f"{args.suite}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+        tracer = LangfuseTracer(
+            langfuse,
+            session_id=run_id,
+            tags=[f"judges:{settings.eval_judge_source}", f"level:{level}"],
+            metadata={"judge_model": settings.judge_model,
+                      "judge_source": settings.eval_judge_source,
+                      "judge_level": str(level)},
+        )
+
+    try:
+        result = run_suite(
+            suite,
+            chatbot_factory=lambda: ChatbotClient(settings),
+            concurrency=args.concurrency or settings.eval_concurrency,
+            tracer=tracer,
+        )
+    finally:
+        if tracer is not None:
+            tracer.flush()
+            logger.info("Langfuse session: %s", tracer.session_id)
     min_pass_rate = args.min_pass_rate if args.min_pass_rate is not None else settings.eval_min_pass_rate
     logger.info("\n%s", format_summary(summarize(suite, result, min_pass_rate)))
     write_json_report(suite, result, settings.eval_report_dir, min_pass_rate)

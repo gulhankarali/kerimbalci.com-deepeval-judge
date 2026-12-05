@@ -175,3 +175,25 @@ def test_judge_source_and_builtin_thresholds(monkeypatch):
     assert s.eval_judge_source == "builtin"
     assert (s.builtin_correctness_threshold, s.builtin_faithfulness_threshold,
             s.builtin_hallucination_threshold) == (0.8, 0.6, 0.3)
+
+
+def test_langfuse_settings(monkeypatch):
+    for key in ("LANGFUSE_ENABLED", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY",
+                "LANGFUSE_BASE_URL", "LANGFUSE_TRACE_JUDGE_CALLS"):
+        monkeypatch.delenv(key, raising=False)
+    s = get_settings()
+    assert s.langfuse_enabled is False
+    assert s.langfuse_public_key is None and s.langfuse_secret_key is None
+    assert s.langfuse_base_url == "https://cloud.langfuse.com"
+    assert s.langfuse_trace_judge_calls is True
+
+    monkeypatch.setenv("LANGFUSE_ENABLED", "true")
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-test")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-lf-test")
+    monkeypatch.setenv("LANGFUSE_BASE_URL", "https://us.cloud.langfuse.com")
+    monkeypatch.setenv("LANGFUSE_TRACE_JUDGE_CALLS", "false")
+    s = get_settings()
+    assert s.langfuse_enabled is True
+    assert (s.langfuse_public_key, s.langfuse_secret_key) == ("pk-lf-test", "sk-lf-test")
+    assert s.langfuse_base_url == "https://us.cloud.langfuse.com"
+    assert s.langfuse_trace_judge_calls is False

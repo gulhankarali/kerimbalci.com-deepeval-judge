@@ -86,3 +86,14 @@ def test_chatbot_answers_a_real_question(chatbot):
     """
     answer = chatbot.ask("Merhaba")
     assert isinstance(answer, str) and answer.strip()
+
+
+def test_langfuse_keys_are_valid():
+    """Do LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY authenticate against LANGFUSE_BASE_URL?"""
+    public_key = _require_env("LANGFUSE_PUBLIC_KEY")
+    secret_key = _require_env("LANGFUSE_SECRET_KEY")
+    from langfuse import Langfuse
+
+    client = Langfuse(public_key=public_key, secret_key=secret_key,
+                      base_url=get_settings().langfuse_base_url, tracing_enabled=False)
+    assert client.auth_check()

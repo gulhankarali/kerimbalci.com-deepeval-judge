@@ -11,6 +11,8 @@ dependencies = [
     "anthropic>=2.7.0",
     "deepeval>=4.3.3",
     "gradio-client>=2.7.2",
+    "langfuse>=5.3.0",
+    "opentelemetry-instrumentation-anthropic>=0.63.1",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.3",
 ]

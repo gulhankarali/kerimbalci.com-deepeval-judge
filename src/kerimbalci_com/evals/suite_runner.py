@@ -4,6 +4,7 @@ For each case: the input is sent to the chatbot -> an LLMTestCase is built ->
 the suite's metrics (judges) are measured. EVAL_CONCURRENCY cases run at once.
 No error is raised to the caller; it is stored in CaseResult.error, so one
 failing case does not stop the whole run.
+An optional tracer (kerimbalci_com.tracing) records every case in Langfuse.
 """
 
 import logging
@@ -19,6 +20,7 @@ from deepeval.metrics import BaseMetric
 from deepeval.test_case import LLMTestCase
 
 from kerimbalci_com.evals.eval_suite import Case, EvalSuite
+from kerimbalci_com.tracing import NullTracer, Tracer
 
 logger = logging.getLogger(__name__)
 
@@ -77,22 +79,29 @@ class SuiteResult:
         return bool(self.results) and self.pass_rate >= min_pass_rate
 
 
-def _run_case(suite: EvalSuite, case: Case, get_chatbot: Callable[[], Chatbot]) -> CaseResult:
+def _run_case(
+    suite: EvalSuite, case: Case, get_chatbot: Callable[[], Chatbot], tracer: Tracer
+) -> CaseResult:
     result = CaseResult(case=case)
     start = perf_counter()
     case_id = suite.case_id(case)
-    try:
-        answer = get_chatbot().ask(case["input"])
-        if not answer or not answer.strip():
-            raise ValueError("Chatbot returned an empty answer")
-        result.test_case = suite.build_test_case(case, answer)
-        result.metrics = suite.metrics_for(case)
-        for metric in result.metrics:
-            metric.measure(result.test_case, _show_indicator=False)
-    except Exception as exc:  # noqa: BLE001 — the error is stored in the case result
-        result.error = f"{type(exc).__name__}: {exc}"
-        logger.warning("%s: error — %s", case_id, result.error)
-    result.duration_seconds = perf_counter() - start
+    with tracer.case(suite.name, case_id, list(suite.tags_of(case)), case["input"]) as trace:
+        try:
+            with trace.chatbot(case["input"]) as step:
+                answer = get_chatbot().ask(case["input"])
+                step.update(output=answer)
+            if not answer or not answer.strip():
+                raise ValueError("Chatbot returned an empty answer")
+            result.test_case = suite.build_test_case(case, answer)
+            result.metrics = suite.metrics_for(case)
+            for metric in result.metrics:
+                with trace.judge(metric, result.test_case):
+                    metric.measure(result.test_case, _show_indicator=False)
+        except Exception as exc:  # noqa: BLE001 — the error is stored in the case result
+            result.error = f"{type(exc).__name__}: {exc}"
+            logger.warning("%s: error — %s", case_id, result.error)
+        result.duration_seconds = perf_counter() - start
+        trace.finish(result)
     if result.error is None:
         logger.info("%s: %s (%.1fs)", case_id, "PASS" if result.passed else "FAIL",
                     result.duration_seconds)
@@ -103,11 +112,14 @@ def run_suite(
     suite: EvalSuite,
     chatbot_factory: Callable[[], Chatbot],
     concurrency: int = 1,
+    tracer: Tracer | None = None,
 ) -> SuiteResult:
     """Runs the suite. Each worker thread uses its own chatbot client.
 
-    Results are returned in case order.
+    Results are returned in case order. With a tracer (e.g. LangfuseTracer)
+    every case is also recorded as a trace; the caller flushes it.
     """
+    tracer = tracer or NullTracer()
     concurrency = max(1, concurrency)
     local = threading.local()
 
@@ -120,7 +132,7 @@ def run_suite(
     started_at = datetime.now(timezone.utc)
     start = perf_counter()
     with ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix="eval") as pool:
-        results = list(pool.map(lambda case: _run_case(suite, case, get_chatbot), suite.cases))
+        results = list(pool.map(lambda case: _run_case(suite, case, get_chatbot, tracer), suite.cases))
     return SuiteResult(
         suite_name=suite.name,
         results=results,

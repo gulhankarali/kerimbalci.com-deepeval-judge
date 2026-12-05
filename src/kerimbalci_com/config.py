@@ -101,6 +101,18 @@ class Settings:
         default_factory=lambda: PROJECT_ROOT / os.getenv("EVAL_REPORT_DIR", "reports")
     )
 
+    # Langfuse tracing of runner runs (off unless LANGFUSE_ENABLED=true).
+    langfuse_enabled: bool = field(default_factory=lambda: _env_bool("LANGFUSE_ENABLED", default=False))
+    langfuse_public_key: str | None = field(default_factory=lambda: os.getenv("LANGFUSE_PUBLIC_KEY"))
+    langfuse_secret_key: str | None = field(default_factory=lambda: os.getenv("LANGFUSE_SECRET_KEY"))
+    langfuse_base_url: str = field(
+        default_factory=lambda: os.getenv("LANGFUSE_BASE_URL", "https://cloud.langfuse.com")
+    )
+    # Also trace every judge (Anthropic) request as a generation: prompt, tokens, cost.
+    langfuse_trace_judge_calls: bool = field(
+        default_factory=lambda: _env_bool("LANGFUSE_TRACE_JUDGE_CALLS", default=True)
+    )
+
     http_timeout: int = field(default_factory=lambda: int(os.getenv("HTTP_TIMEOUT", "30")))
     site_url: str = field(default_factory=lambda: os.getenv("SITE_URL", "https://kerimbalci.com"))
     site_workdir: Path = field(
