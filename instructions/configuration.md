@@ -43,6 +43,11 @@ Precedence: **system environment variable > `.env` > default in code**.
 | `ANTHROPIC_API_KEY` | Anthropic SDK / deepeval | Judge model API key (secret) |
 | `CONFIDENT_API_KEY` | deepeval | Sends results to Confident AI (secret, optional) |
 | `ANTHROPIC_COST_PER_INPUT_TOKEN` / `..._OUTPUT_TOKEN` | deepeval | Optional: judge price (USD per token); if empty, deepeval's table |
+| `LANGFUSE_ENABLED` | `Settings.langfuse_enabled` | Trace runner runs in Langfuse (default `false`; see `langfuse.md`) |
+| `LANGFUSE_PUBLIC_KEY` | `Settings.langfuse_public_key` | Langfuse project public key |
+| `LANGFUSE_SECRET_KEY` | `Settings.langfuse_secret_key` | Langfuse project secret key (secret) |
+| `LANGFUSE_BASE_URL` | `Settings.langfuse_base_url` | Langfuse server (default `https://cloud.langfuse.com`; US: `https://us.cloud.langfuse.com`) |
+| `LANGFUSE_TRACE_JUDGE_CALLS` | `Settings.langfuse_trace_judge_calls` | Also record judge (Anthropic) requests as generations (default `true`) |
 | `HTTP_TIMEOUT` | `Settings.http_timeout` | Timeout for external HTTP requests, s (default 30) |
 | `SITE_URL` | `Settings.site_url` | Site crawled for datasets (default `https://kerimbalci.com`) |
 | `SITE_WORKDIR` | `Settings.site_workdir` | Downloaded page texts, relative to the project root (default `.cache/site`, not in git) |
@@ -65,8 +70,8 @@ There is no `.env` in CI; values are passed as environment variables
 
 | Type | Name |
 |---|---|
-| Secret | `HF_TOKEN`, `ANTHROPIC_API_KEY`, `CONFIDENT_API_KEY` (optional) |
-| Variable | `HF_CHATBOT_URL`, `JUDGE_MODEL`, `CHATBOT_API_ENDPOINT` (optional) |
+| Secret | `HF_TOKEN`, `ANTHROPIC_API_KEY`, `CONFIDENT_API_KEY` (optional), `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` (optional) |
+| Variable | `HF_CHATBOT_URL`, `JUDGE_MODEL`, `CHATBOT_API_ENDPOINT` (optional), `LANGFUSE_ENABLED` / `LANGFUSE_BASE_URL` (optional) |
 
 Other settings use the defaults in code; to change them, add them to
 `.github/workflows/eval.yml` → `env:`.

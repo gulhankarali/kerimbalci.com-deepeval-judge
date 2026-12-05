@@ -5,7 +5,8 @@ This file defines the working rules of the project. Everyone who contributes
 the start of every session.
 
 Project: LLM eval automation framework for the kerimbalci.com chatbot
-(deepeval + Confident AI). Detailed documentation lives in the
+(deepeval + Confident AI; on the `langfuse` branch runner runs are also traced
+in Langfuse — `instructions/langfuse.md`). Detailed documentation lives in the
 **`instructions/`** folder (contents: `instructions/README.md`); read the
 relevant file before working on a topic.
 
@@ -35,7 +36,8 @@ relevant file before working on a topic.
 - New setup: `cp .env.example .env`
 - The full list of variables and their descriptions: `instructions/configuration.md`.
   When a new variable is added, that table is updated too.
-- Secret keys (`HF_TOKEN`, `ANTHROPIC_API_KEY`, `CONFIDENT_API_KEY`) are never
+- Secret keys (`HF_TOKEN`, `ANTHROPIC_API_KEY`, `CONFIDENT_API_KEY`,
+  `LANGFUSE_SECRET_KEY`) are never
   logged and never written into code or documentation.
 
 ## 4. Debugging

@@ -24,6 +24,7 @@ kerimbalci.com/
 │   ├── __main__.py           # python -m kerimbalci_com entry point
 │   ├── config.py             # Settings, get_settings(), setup_logging()
 │   ├── chatbot.py            # ChatbotClient — sends questions to the HF Space
+│   ├── tracing.py            # Langfuse tracing of runner runs (LANGFUSE_ENABLED)
 │   ├── datasets.py           # DatasetSchema, load_factuality(), load_hallucination()
 │   ├── dataset_builder/      # Dataset generation from the site: crawl, split, merge, verify (python -m ...)
 │   └── evals/
@@ -51,9 +52,10 @@ kerimbalci.com/
     │   ├── test_dataset_verify.py   # Verifying evidence quotes against the site text
     │   ├── test_chatbot.py   # Timeout / retry (fake Gradio)
     │   ├── test_compare.py   # Report comparison
-    │   └── test_evals.py     # Suites, runner, reporter, CLI (fake chatbot/judge)
+    │   ├── test_evals.py     # Suites, runner, reporter, CLI (fake chatbot/judge)
+    │   └── test_tracing.py   # Langfuse traces/scores (in-memory exporter)
     ├── integration/
-    │   └── test_connections.py  # HF Space, HF token, Anthropic, JUDGE_MODEL
+    │   └── test_connections.py  # HF Space, HF token, Anthropic, JUDGE_MODEL, Langfuse keys
     ├── factuality/
     │   └── test_factuality.py   # Eval: the factuality suite via pytest/deepeval
     └── hallucination/

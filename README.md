@@ -4,7 +4,12 @@ An LLM eval framework that measures the quality of the chatbot (a Hugging Face
 Space) that answers questions about [kerimbalci.com](https://kerimbalci.com).
 The chatbot is asked the questions in the dataset, the answers are scored by a
 judge model (LLM-as-judge, Anthropic) with [deepeval](https://deepeval.com),
-and the results are written to Confident AI or to a local JSON report.
+and the results are written to Confident AI, Langfuse or a local JSON report.
+
+> **`langfuse` branch:** runner runs are traced in [Langfuse](https://langfuse.com)
+> (`LANGFUSE_ENABLED=true`): one trace per case with the chatbot call, the judge
+> evaluations and their Anthropic requests, plus scores. See
+> [instructions/langfuse.md](instructions/langfuse.md).
 
 ## Quick start
 
