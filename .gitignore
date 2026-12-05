@@ -1,0 +1,33 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Environment variables - secrets, never committed
+.env
+.env.local
+.env.*.local
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Editor / OS
+.DS_Store
+.idea/
+
+# Eval reports and generated files
+reports/
+.cache/
+
+# deepeval local cache and last run outputs
+.deepeval/
